@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Baobed
 
-## Getting Started
+Location de logements à Ouagadougou, à la nuit ou au mois.
 
-First, run the development server:
+Stack : Next.js 15 (App Router, TypeScript) · Tailwind CSS 4 · Supabase (Postgres, Auth, Storage) · Vercel.
+
+## Démarrer en local
+
+1. Crée un projet gratuit sur [supabase.com](https://supabase.com).
+2. Dans Supabase > SQL Editor, exécute `supabase/migrations/0001_init.sql`.
+3. Copie `.env.example` en `.env.local` et remplis l'URL et la clé `anon` (Project Settings > API).
+4. Dans Supabase > Authentication > URL Configuration, ajoute `http://localhost:3000/auth/confirm` aux Redirect URLs.
+5. Lance :
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Puis ouvre http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Ce qui existe (sprint 1)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Accueil avec recherche par quartier et type (nuit / mois)
+- Inscription, connexion, confirmation par e-mail, déconnexion
+- Page profil (nom, téléphone, badges de vérification), protégée par le middleware
+- Schéma complet de la V1 : profils, annonces, photos, équipements, disponibilités, réservations, avis, avec règles RLS et bucket `listing-photos`
 
-## Learn More
+## Devenir admin
 
-To learn more about Next.js, take a look at the following resources:
+Dans Supabase > SQL Editor :
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```sql
+update public.profiles set role = 'admin' where id = (select id from auth.users where email = 'ton@email.com');
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Déployer
 
-## Deploy on Vercel
+Importe le dépôt sur [vercel.com](https://vercel.com), ajoute les trois variables de `.env.example` (avec `NEXT_PUBLIC_SITE_URL` = l'URL Vercel), et ajoute `<URL Vercel>/auth/confirm` aux Redirect URLs de Supabase.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Prochains sprints
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+2. Création d'annonce avec photos + console admin
+3. Recherche, résultats, fiche annonce
+4. Réservations, demandes de visite, tableau de bord propriétaire
+5. Avis, PWA, optimisation 3G
