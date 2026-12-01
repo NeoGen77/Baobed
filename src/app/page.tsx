@@ -1,15 +1,6 @@
 import Link from "next/link";
+import { NEIGHBORHOODS } from "@/lib/constants";
 
-const NEIGHBORHOODS = [
-  "Ouaga 2000",
-  "Koulouba",
-  "Zogona",
-  "Patte d'Oie",
-  "Gounghin",
-  "Tampouy",
-  "Dassasgho",
-  "Pissy",
-];
 
 export default function Home() {
   return (
@@ -33,7 +24,7 @@ export default function Home() {
             <span className="text-xs font-medium text-black/60">Quartier</span>
             <select name="quartier" className="input mt-1" defaultValue="">
               <option value="">Tous les quartiers</option>
-              {NEIGHBORHOODS.map((n) => (
+              {NEIGHBORHOODS.filter((n) => n !== "Autre").map((n) => (
                 <option key={n}>{n}</option>
               ))}
             </select>

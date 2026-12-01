@@ -7,7 +7,7 @@ Stack : Next.js 15 (App Router, TypeScript) · Tailwind CSS 4 · Supabase (Postg
 ## Démarrer en local
 
 1. Crée un projet gratuit sur [supabase.com](https://supabase.com).
-2. Dans Supabase > SQL Editor, exécute `supabase/migrations/0001_init.sql`.
+2. Dans Supabase > SQL Editor, exécute dans l'ordre chaque fichier de `supabase/migrations/` (`0001_init.sql`, puis `0002_sprint2.sql`…). Ne rejoue jamais un fichier déjà exécuté.
 3. Copie `.env.example` en `.env.local` et remplis l'URL et la clé `anon` (Project Settings > API).
 4. Dans Supabase > Authentication > URL Configuration, ajoute `http://localhost:3000/auth/confirm` aux Redirect URLs.
 5. Lance :
@@ -38,9 +38,16 @@ update public.profiles set role = 'admin' where id = (select id from auth.users 
 
 Importe le dépôt sur [vercel.com](https://vercel.com), ajoute les trois variables de `.env.example` (avec `NEXT_PUBLIC_SITE_URL` = l'URL Vercel), et ajoute `<URL Vercel>/auth/confirm` aux Redirect URLs de Supabase.
 
+## Sprint 2
+
+- « Publier mon logement » (`/annonces/nouvelle`) : infos, photos (compressées dans le navigateur avant l'envoi), prix à la nuit / au mois / les deux, caution, équipements, numéro Mobile Money
+- « Mes annonces » (`/mes-annonces`) : statut, masquer / republier, supprimer
+- Console admin (`/admin`) : valider ou refuser les annonces en attente
+- Le numéro Mobile Money est dans une table privée, visible seulement par le propriétaire, l'admin et un voyageur dont la demande est acceptée
+- Seul un admin peut approuver une annonce ; le propriétaire peut ensuite la masquer ou la republier
+
 ## Prochains sprints
 
-2. Création d'annonce avec photos + console admin
 3. Recherche, résultats, fiche annonce
 4. Réservations, demandes de visite, tableau de bord propriétaire
 5. Avis, PWA, optimisation 3G

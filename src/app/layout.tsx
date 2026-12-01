@@ -38,9 +38,15 @@ export default async function RootLayout({
             </Link>
             <div className="flex items-center gap-4 text-sm">
               {user ? (
-                <Link href="/profil" className="font-medium">
-                  Mon profil
-                </Link>
+                <>
+                  <Link href="/annonces/nouvelle" className="hidden sm:inline">
+                    Publier mon logement
+                  </Link>
+                  <Link href="/mes-annonces">Mes annonces</Link>
+                  <Link href="/profil" className="font-medium">
+                    Profil
+                  </Link>
+                </>
               ) : (
                 <>
                   <Link href="/connexion">Connexion</Link>
