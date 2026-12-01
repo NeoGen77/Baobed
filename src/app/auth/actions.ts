@@ -3,8 +3,14 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export type FormState = { error?: string; message?: string };
+
+const NOT_CONFIGURED: FormState = {
+  error:
+    "Supabase n'est pas configuré : vérifie le fichier .env.local à la racine du projet, puis relance npm run dev.",
+};
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
@@ -14,6 +20,7 @@ function safeNext(value: FormDataEntryValue | null) {
 }
 
 export async function signIn(_: FormState, formData: FormData): Promise<FormState> {
+  if (!isSupabaseConfigured) return NOT_CONFIGURED;
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({
     email: String(formData.get("email") ?? ""),
@@ -26,6 +33,7 @@ export async function signIn(_: FormState, formData: FormData): Promise<FormStat
 }
 
 export async function signUp(_: FormState, formData: FormData): Promise<FormState> {
+  if (!isSupabaseConfigured) return NOT_CONFIGURED;
   const password = String(formData.get("password") ?? "");
   if (password.length < 8) {
     return { error: "Le mot de passe doit faire au moins 8 caractères." };
