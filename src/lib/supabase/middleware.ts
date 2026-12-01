@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "./env";
 
-const PROTECTED_PATHS = ["/profil", "/annonces/nouvelle", "/mes-annonces", "/admin"];
+const PROTECTED_PATHS = ["/profil", "/annonces/nouvelle", "/mes-annonces", "/admin", "/reservations", "/demandes"];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });

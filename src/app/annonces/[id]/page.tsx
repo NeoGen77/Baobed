@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { LISTING_STATUS_LABEL, formatFcfa } from "@/lib/constants";
 import { sortedPhotos } from "@/lib/listings";
 import { createClient } from "@/lib/supabase/server";
+import { BookingForm } from "./BookingForm";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -43,7 +44,7 @@ export default async function AnnoncePage({ params }: Props) {
   if (!listing) notFound();
 
   const supabase = await createClient();
-  const [{ data: reviews }, { data: auth }] = await Promise.all([
+  const [{ data: reviews }, { data: auth }, { data: busy }] = await Promise.all([
     supabase
       .from("reviews")
       .select("id, rating, comment, published_at, profiles(full_name), bookings!inner(listing_id)")
@@ -53,6 +54,7 @@ export default async function AnnoncePage({ params }: Props) {
       .order("published_at", { ascending: false })
       .limit(20),
     supabase.auth.getUser(),
+    supabase.rpc("listing_busy_periods", { p_listing: id }),
   ]);
 
   const photos = sortedPhotos(listing.listing_photos);
@@ -65,6 +67,20 @@ export default async function AnnoncePage({ params }: Props) {
     .filter((n): n is string => Boolean(n));
   const owner = Array.isArray(listing.profiles) ? listing.profiles[0] : listing.profiles;
   const isOwner = auth.user?.id === listing.owner_id;
+  const bookingForm = (
+    <BookingForm
+      listing={{
+        id: listing.id,
+        price_per_night: listing.price_per_night,
+        price_per_month: listing.price_per_month,
+        deposit: listing.deposit,
+        min_months: listing.min_months,
+        capacity: listing.capacity,
+      }}
+      loggedIn={Boolean(auth.user)}
+      busy={(busy as { start_date: string; end_date: string }[] | null) ?? []}
+    />
+  );
   const avg =
     reviews && reviews.length
       ? (reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(1)
@@ -166,6 +182,13 @@ export default async function AnnoncePage({ params }: Props) {
             </ul>
           </section>
 
+          {!isOwner && listing.status === "publiee" && (
+            <section id="reserver" className="mt-6 scroll-mt-4 lg:hidden">
+              <h2 className="text-lg font-semibold">Réserver</h2>
+              <div className="mt-3">{bookingForm}</div>
+            </section>
+          )}
+
           <section className="mt-6">
             <h2 className="text-lg font-semibold">
               Avis {reviews?.length ? `(${reviews.length})` : ""}
@@ -213,16 +236,18 @@ export default async function AnnoncePage({ params }: Props) {
               >
                 Gérer mon annonce
               </Link>
-            ) : (
-              <button
-                disabled
-                className="rounded-lg bg-brand px-4 py-3 text-sm font-medium text-white opacity-60 lg:mt-4 lg:w-full"
-                title="La réservation arrive au prochain sprint"
+            ) : listing.status === "publiee" ? (
+              <a
+                href="#reserver"
+                className="rounded-lg bg-brand px-5 py-3 text-sm font-medium text-white lg:hidden"
               >
-                Réserver · bientôt
-              </button>
-            )}
+                Réserver
+              </a>
+            ) : null}
           </div>
+          {!isOwner && listing.status === "publiee" && (
+            <div className="mt-4 hidden lg:block">{bookingForm}</div>
+          )}
         </aside>
       </div>
     </div>
