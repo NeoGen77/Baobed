@@ -26,6 +26,16 @@ if (raw[0] === 0xff && raw[1] === 0xfe) {
 }
 
 const { combinedEnv } = nextEnv.loadEnvConfig(root, true, { info() {}, error() {} });
+const keyAliases = ["NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY"];
+if (!combinedEnv.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+  const alias = keyAliases.find((k) => combinedEnv[k]);
+  if (alias) {
+    console.log(`(clé trouvée sous le nom ${alias}, acceptée)`);
+    combinedEnv.NEXT_PUBLIC_SUPABASE_ANON_KEY = combinedEnv[alias];
+  }
+}
+const present = Object.keys(combinedEnv).filter((k) => k.startsWith("NEXT_PUBLIC_"));
+console.log("Variables lues :", present.join(", ") || "aucune");
 let ok = true;
 for (const n of names) {
   const v = combinedEnv[n];
