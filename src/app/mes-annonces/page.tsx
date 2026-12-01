@@ -27,7 +27,12 @@ export default async function MesAnnoncesPage({
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold">Mes annonces</h1>
+        <div>
+          <h1 className="text-2xl font-bold">Mes annonces</h1>
+          <Link href="/demandes" className="text-sm text-brand underline">
+            Voir les demandes reçues
+          </Link>
+        </div>
         <Link
           href="/annonces/nouvelle"
           className="rounded-full bg-brand px-4 py-2 text-sm font-medium text-white"
