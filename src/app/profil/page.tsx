@@ -10,11 +10,14 @@ export default async function ProfilPage() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/connexion?suite=/profil");
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("full_name, phone, phone_verified, id_verified")
-    .eq("id", user.id)
-    .single();
+  const [{ data: profile }, { data: phone }] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("full_name, phone_verified, id_verified")
+      .eq("id", user.id)
+      .single(),
+    supabase.rpc("profile_phone", { profile_id: user.id }),
+  ]);
 
   return (
     <div className="mx-auto max-w-sm px-4 py-12">
@@ -30,7 +33,7 @@ export default async function ProfilPage() {
         </li>
       </ul>
 
-      <ProfileForm fullName={profile?.full_name ?? ""} phone={profile?.phone ?? ""} />
+      <ProfileForm fullName={profile?.full_name ?? ""} phone={(phone as string | null) ?? ""} />
 
       <form action={signOut} className="mt-8">
         <button className="text-sm text-black/60 underline">Se déconnecter</button>

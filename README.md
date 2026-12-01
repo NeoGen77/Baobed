@@ -7,7 +7,7 @@ Stack : Next.js 15 (App Router, TypeScript) · Tailwind CSS 4 · Supabase (Postg
 ## Démarrer en local
 
 1. Crée un projet gratuit sur [supabase.com](https://supabase.com).
-2. Dans Supabase > SQL Editor, exécute dans l'ordre chaque fichier de `supabase/migrations/` (`0001_init.sql`, puis `0002_sprint2.sql`…). Ne rejoue jamais un fichier déjà exécuté.
+2. Dans Supabase > SQL Editor, exécute dans l'ordre chaque fichier de `supabase/migrations/` (`0001_init.sql`, `0002_sprint2.sql`, `0003_private_phone.sql`…). Ne rejoue jamais un fichier déjà exécuté.
 3. Copie `.env.example` en `.env.local` et remplis l'URL et la clé `anon` (Project Settings > API).
 4. Dans Supabase > Authentication > URL Configuration, ajoute `http://localhost:3000/auth/confirm` aux Redirect URLs.
 5. Lance :
@@ -46,8 +46,14 @@ Importe le dépôt sur [vercel.com](https://vercel.com), ajoute les trois variab
 - Le numéro Mobile Money est dans une table privée, visible seulement par le propriétaire, l'admin et un voyageur dont la demande est acceptée
 - Seul un admin peut approuver une annonce ; le propriétaire peut ensuite la masquer ou la republier
 
+## Sprint 3
+
+- Recherche (`/recherche`) : quartier, nuit / mois, prix max, chambres min., tri par date ou prix
+- Fiche annonce (`/annonces/[id]`) : galerie, prix, équipements, conditions, propriétaire, avis publiés
+- Accueil : 6 derniers logements publiés
+- Le téléphone des profils n'est plus lisible publiquement (migration 0003)
+
 ## Prochains sprints
 
-3. Recherche, résultats, fiche annonce
 4. Réservations, demandes de visite, tableau de bord propriétaire
 5. Avis, PWA, optimisation 3G
