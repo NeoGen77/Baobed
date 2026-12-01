@@ -51,7 +51,18 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
       },
     },
   });
-  if (error) return { error: error.message };
+  if (error) {
+    if (/rate limit/i.test(error.message)) {
+      return { error: "Trop d'inscriptions en peu de temps. Réessaie dans une heure." };
+    }
+    return { error: error.message };
+  }
+
+  // Supabase ne renvoie pas d'erreur pour un e-mail déjà inscrit : il renvoie
+  // un utilisateur sans identité.
+  if (data.user && data.user.identities?.length === 0) {
+    return { error: "Un compte existe déjà avec cet e-mail. Connecte-toi plutôt." };
+  }
 
   if (data.session) {
     revalidatePath("/", "layout");
