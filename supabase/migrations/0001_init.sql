@@ -184,7 +184,8 @@ language plpgsql
 security definer set search_path = ''
 as $$
 begin
-  if not public.is_admin() then
+  -- auth.uid() est null depuis le SQL Editor : on laisse passer.
+  if auth.uid() is not null and not public.is_admin() then
     new.role := old.role;
     new.phone_verified := old.phone_verified;
     new.id_verified := old.id_verified;
