@@ -1,8 +1,25 @@
 import Link from "next/link";
+import { ListingCard } from "@/components/ListingCard";
 import { NEIGHBORHOODS } from "@/lib/constants";
+import { LISTING_CARD_FIELDS, type ListingCardData } from "@/lib/listings";
+import { createClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
+async function getLatestListings(): Promise<ListingCardData[]> {
+  if (!isSupabaseConfigured) return [];
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("listings")
+    .select(LISTING_CARD_FIELDS)
+    .eq("status", "publiee")
+    .order("created_at", { ascending: false })
+    .limit(6);
+  return (data as ListingCardData[] | null) ?? [];
+}
 
-export default function Home() {
+export default async function Home() {
+  const latest = await getLatestListings();
+
   return (
     <div className="mx-auto max-w-5xl px-4">
       <section className="py-12 sm:py-20">
@@ -43,6 +60,24 @@ export default function Home() {
           </div>
         </form>
       </section>
+
+      {latest.length > 0 && (
+        <section className="pb-12">
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-xl font-bold">Derniers logements</h2>
+            <Link href="/recherche" className="text-sm text-brand underline">
+              Tout voir
+            </Link>
+          </div>
+          <ul className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {latest.map((l) => (
+              <li key={l.id}>
+                <ListingCard listing={l} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="grid gap-4 pb-16 sm:grid-cols-3">
         {[

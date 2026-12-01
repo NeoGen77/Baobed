@@ -9,10 +9,20 @@ export default async function AdminPage() {
   const { data: pending } = await supabase
     .from("listings")
     .select(
-      "id, title, description, neighborhood, property_type, bedrooms, capacity, price_per_night, price_per_month, deposit, created_at, profiles(full_name, phone), listing_photos(url, position)",
+      "id, owner_id, title, description, neighborhood, property_type, bedrooms, capacity, price_per_night, price_per_month, deposit, created_at, profiles(full_name), listing_photos(url, position)",
     )
     .eq("status", "en_attente")
     .order("created_at", { ascending: true });
+
+  const ownerIds = [...new Set((pending ?? []).map((l) => l.owner_id))];
+  const phones = Object.fromEntries(
+    await Promise.all(
+      ownerIds.map(async (id) => {
+        const { data } = await supabase.rpc("profile_phone", { profile_id: id });
+        return [id, (data as string | null) ?? null] as const;
+      }),
+    ),
+  );
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
@@ -48,7 +58,7 @@ export default async function AdminPage() {
               </p>
               {l.description && <p className="mt-2 whitespace-pre-line text-sm">{l.description}</p>}
               <p className="mt-2 text-xs text-black/50">
-                Propriétaire : {owner?.full_name ?? "?"} · {owner?.phone ?? "pas de téléphone"}
+                Propriétaire : {owner?.full_name ?? "?"} · {phones[l.owner_id] ?? "pas de téléphone"}
               </p>
               <div className="mt-4 flex gap-3">
                 <form action={setListingStatus} className="flex-1">
